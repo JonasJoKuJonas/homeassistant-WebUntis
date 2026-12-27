@@ -451,7 +451,7 @@ class WebUntis:
                 return True
 
             try:
-                _LOGGER.warning(
+                _LOGGER.debug(
                     "QR session refresh START for '%s@%s'",
                     self.school,
                     self.username,
@@ -461,7 +461,7 @@ class WebUntis:
                     self.qr_data,
                     client_session,
                 )
-                _LOGGER.warning(
+                _LOGGER.debug(
                     "QR session refresh SUCCESS for '%s@%s'",
                     self.school,
                     self.username,
