@@ -416,11 +416,13 @@ class ExtendedSession(WebUntisSession):
                             element_id=self._last_used_timetable_source[1],
                         )
 
+            rest_teachers = getattr(self, "_rest_master_data", {}).get("te", {})
             data = [
                 {
                     "id": teacher_id,
                     "name": name,
-                    "longName": name,
+                    "longName": rest_teachers.get(teacher_id, {}).get("longName")
+                    or name,
                     "foreName": name,
                     "title": "",
                 }
