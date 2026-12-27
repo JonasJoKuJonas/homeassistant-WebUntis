@@ -1,5 +1,6 @@
 import json
 import logging
+from collections import Counter
 from collections.abc import Iterable
 from datetime import UTC, date, datetime, timedelta
 from typing import ClassVar
@@ -575,9 +576,28 @@ class ExtendedSession(WebUntisSession):
             )
             return
 
-        rest_by_time = {
-            self._time_key(lesson["start"], lesson["end"]): lesson
+        # Match by lesson id: parallel lessons share the same time slot, and a
+        # merged REST double lesson has a different end than its JSON-RPC parts.
+        # Only entries without ids fall back to the time, and only if the slot is
+        # unique on both sides.
+        rest_by_id = {
+            lesson_id: lesson
             for lesson in rest_lessons
+            for lesson_id in lesson.get("ids") or []
+        }
+        rest_slots = Counter(
+            self._time_key(lesson["start"], lesson["end"]) for lesson in rest_lessons
+        )
+        jsonrpc_slots = Counter(
+            self._time_key(lesson.start.isoformat(), lesson.end.isoformat())
+            for lesson in result
+        )
+        rest_by_time = {
+            key: lesson
+            for lesson in rest_lessons
+            if not lesson.get("ids")
+            and rest_slots[key := self._time_key(lesson["start"], lesson["end"])] == 1
+            and jsonrpc_slots[key] == 1
         }
 
         for lesson in result:
@@ -586,7 +606,7 @@ class ExtendedSession(WebUntisSession):
             if not data:
                 continue
 
-            fallback = rest_by_time.get(
+            fallback = rest_by_id.get(data.get("id")) or rest_by_time.get(
                 self._time_key(
                     lesson.start.isoformat(),
                     lesson.end.isoformat(),
