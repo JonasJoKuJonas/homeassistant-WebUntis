@@ -21,6 +21,7 @@ TIMETABLE_ENDPOINT = "/WebUntis/api/rest/view/v1/timetable/entries"
 
 # JSON-RPC person types (login_result["personType"]) -> REST resource types
 RESOURCE_TYPES = {
+    1: "CLASS",
     2: "TEACHER",
     5: "STUDENT",
     12: "STUDENT",
