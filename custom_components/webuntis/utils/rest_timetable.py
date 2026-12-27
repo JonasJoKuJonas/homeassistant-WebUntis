@@ -139,6 +139,8 @@ def parse_rest_timetable(data: dict) -> list[dict]:
             ]
             lessons.append(
                 {
+                    # JSON-RPC lesson ids covered by this entry (several for merged double lessons)
+                    "ids": [lid for lid in entry.get("ids") or [] if lid is not None],
                     "start": start.isoformat(),
                     "end": end.isoformat(),
                     "type": entry_type,
